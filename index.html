@@ -1,0 +1,1401 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Para Mia Del Valle 🌷✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 220, 235, 0.24);
+        --gold: #ffe5a3;
+        --rose: #ff7eb3;
+        --text: #fff5f8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: #070514;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        color: var(--text);
+      }
+
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        z-index: 1;
+        cursor: crosshair;
+      }
+
+      /* Barra superior minimalista */
+      .hud-top {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .brand {
+        pointer-events: auto;
+      }
+
+      .brand h1 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.25rem, 3vw, 1.85rem);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: #fff;
+        text-shadow: 0 0 20px rgba(255, 126, 179, 0.65);
+      }
+
+      .brand span {
+        display: block;
+        font-size: 0.74rem;
+        color: var(--gold);
+        opacity: 0.9;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+
+      .hud-actions {
+        display: flex;
+        gap: 7px;
+        pointer-events: auto;
+      }
+
+      .glass-btn {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        color: var(--text);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 9px 14px;
+        border-radius: 30px;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          transform 0.2s,
+          background 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .glass-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+        box-shadow: 0 0 18px rgba(255, 126, 179, 0.35);
+      }
+
+      .glass-btn:active {
+        transform: scale(0.94);
+      }
+
+      .icon-btn {
+        padding: 9px 11px;
+      }
+
+      /* Frase flotante al tocar */
+      .floating-quote {
+        position: fixed;
+        top: 38%;
+        left: 50%;
+        transform: translate(-50%, 10px);
+        z-index: 9;
+        pointer-events: none;
+        text-align: center;
+        width: min(90vw, 540px);
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: clamp(1.35rem, 4vw, 2.05rem);
+        color: #fff;
+        text-shadow:
+          0 0 24px rgba(255, 126, 179, 0.95),
+          0 0 45px rgba(255, 229, 163, 0.55);
+        opacity: 0;
+        transition:
+          opacity 0.55s ease,
+          transform 0.55s ease;
+      }
+
+      .floating-quote.visible {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .floating-quote.gold-text {
+        color: var(--gold);
+        text-shadow:
+          0 0 26px rgba(255, 215, 100, 0.95),
+          0 0 48px rgba(255, 126, 179, 0.5);
+      }
+
+      /* Indicación inferior */
+      .hint {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9;
+        pointer-events: none;
+        font-size: 0.8rem;
+        letter-spacing: 0.6px;
+        color: rgba(255, 240, 246, 0.82);
+        background: rgba(10, 6, 26, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 8px 18px;
+        border-radius: 20px;
+        backdrop-filter: blur(8px);
+        transition: opacity 0.8s ease;
+        white-space: nowrap;
+      }
+
+      .hint.fade {
+        opacity: 0;
+      }
+
+      /* Modales (Carta y Sorpresa Dorada) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        background: rgba(6, 4, 18, 0.76);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      .modal-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 430px;
+        max-height: 90dvh;
+        overflow-y: auto;
+        background: linear-gradient(
+          145deg,
+          rgba(34, 16, 46, 0.92),
+          rgba(16, 10, 32, 0.96)
+        );
+        border: 1px solid rgba(255, 214, 232, 0.32);
+        border-radius: 26px;
+        padding: 26px 24px;
+        text-align: center;
+        box-shadow:
+          0 25px 60px rgba(0, 0, 0, 0.68),
+          0 0 42px rgba(255, 126, 179, 0.22);
+        transform: translateY(16px) scale(0.97);
+        transition: transform 0.4s ease;
+      }
+
+      .modal-backdrop.open .modal-card {
+        transform: translateY(0) scale(1);
+      }
+
+      .modal-card.gold-card {
+        border-color: rgba(255, 229, 163, 0.55);
+        box-shadow:
+          0 25px 60px rgba(0, 0, 0, 0.7),
+          0 0 45px rgba(255, 210, 100, 0.28);
+      }
+
+      .photo-frame {
+        width: 100%;
+        max-width: 260px;
+        aspect-ratio: 1 / 1;
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 0 auto 18px;
+        border: 2px solid rgba(255, 229, 163, 0.45);
+        box-shadow: 0 0 26px rgba(255, 126, 179, 0.35);
+        background: #140b22;
+      }
+
+      .photo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+      }
+
+      .modal-card h2 {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.75rem;
+        color: var(--gold);
+        margin-bottom: 12px;
+      }
+
+      .modal-card p {
+        font-size: 0.94rem;
+        line-height: 1.68;
+        color: #f4e4ec;
+        margin-bottom: 20px;
+      }
+
+      .modal-card .signature {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 1.35rem;
+        color: var(--rose);
+        margin-bottom: 20px;
+      }
+
+      .voucher-box {
+        border: 1px dashed rgba(255, 229, 163, 0.6);
+        background: rgba(255, 229, 163, 0.08);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 20px;
+      }
+
+      .voucher-box span {
+        display: block;
+        font-size: 0.75rem;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 6px;
+      }
+
+      .voucher-box strong {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.35rem;
+        color: #fff;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 72px;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        background: rgba(255, 229, 163, 0.18);
+        border: 1px solid rgba(255, 229, 163, 0.45);
+        color: var(--gold);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        backdrop-filter: blur(8px);
+        z-index: 25;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.35s ease,
+          transform 0.35s ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <header class="hud-top">
+      <div class="brand">
+        <h1>Bajo nuestras estrellas</h1>
+        <span>Para ti, Mia Del Valle</span>
+      </div>
+      <div class="hud-actions">
+        <button class="glass-btn" id="openLetterBtn">💌 Carta</button>
+        <button
+          class="glass-btn icon-btn"
+          id="wishBtn"
+          aria-label="Pedir un deseo"
+          title="Lanzar estrella fugaz"
+        >
+          🌠
+        </button>
+        <button
+          class="glass-btn icon-btn"
+          id="saveBtn"
+          aria-label="Guardar mi jardín"
+          title="Guardar mi jardín"
+        >
+          📸
+        </button>
+        <button
+          class="glass-btn icon-btn"
+          id="soundBtn"
+          aria-label="Música"
+          title="Música"
+        >
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <div class="floating-quote" id="floatingQuote"></div>
+    <div class="hint" id="hint">
+      Toca la luna, la constelación o el cielo ✨
+    </div>
+    <div class="toast" id="toast">Jardín guardado en tu dispositivo ✨</div>
+
+    <!-- Modal 1: Carta con vuestra foto -->
+    <div class="modal-backdrop" id="letterModal">
+      <div class="modal-card">
+        <div class="photo-frame">
+          <img src="nosotros.jpeg" alt="Nosotros" />
+        </div>
+        <h2>Para Mia Del Valle 🌷</h2>
+        <p>
+          Quise crearte un lugar donde nunca se apague la luz y donde tus flores
+          favoritas brillen bajo las estrellas, igual que tú iluminas cada uno
+          de mis días. Cada tulipán que haces florecer aquí es un motivo por el
+          que <strong>Te Amo</strong>.
+        </p>
+        <div class="signature">Te Amo, hoy y siempre ✨</div>
+        <button class="glass-btn" id="closeLetterBtn" style="margin: 0 auto">
+          Seguir contemplando
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal 2: Sorpresa del Tulipán Dorado (solo se cierra con su botón) -->
+    <div class="modal-backdrop" id="goldenModal">
+      <div class="modal-card gold-card">
+        <div
+          style="
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 14px rgba(255, 215, 100, 0.8));
+          "
+        >
+          🌷✨
+        </div>
+        <h2>¡Encontraste el Tulipán Dorado!</h2>
+        <p>
+          Por hacer florecer este jardín, desbloqueaste un secreto especial
+          guardado solo para ti, Mia Del Valle:
+        </p>
+        <div class="voucher-box">
+          <span>Vale Infinito</span>
+          <strong
+            >Una cita romántica, flores reales y todos los abrazos que quieras
+            cuando estemos juntos 💖</strong
+          >
+        </div>
+        <div class="signature">Te Amo muchísimo ✨</div>
+        <button class="glass-btn" id="closeGoldenBtn" style="margin: 0 auto">
+          Guardar en mi corazón
+        </button>
+      </div>
+    </div>
+
+    <!-- Canción MP3 de fondo -->
+    <audio id="bgMusic" src="cancion.mp3" autoplay loop preload="auto"></audio>
+
+    <script>
+      // CAMBIA AQUÍ VUESTRA FECHA DE INICIO (YYYY-MM-DD) PARA LA FASE LUNAR EXACTA
+      const START_DATE = "2026-10-16";
+
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+      const floatingQuote = document.getElementById("floatingQuote");
+      const hint = document.getElementById("hint");
+      const soundBtn = document.getElementById("soundBtn");
+      const wishBtn = document.getElementById("wishBtn");
+      const saveBtn = document.getElementById("saveBtn");
+      const toast = document.getElementById("toast");
+      const letterModal = document.getElementById("letterModal");
+      const goldenModal = document.getElementById("goldenModal");
+      const bgMusic = document.getElementById("bgMusic");
+
+      const QUOTES = [
+        "Brillas más que todas estas estrellas, Mia ✨",
+        "Eres mi lugar favorito en el universo 🌷",
+        "Te Amo con todo mi corazón 💖",
+        "Contigo todo florece más bonito, Mia Del Valle 🌙",
+        "Gracias por iluminar mis días, Te Amo ✨",
+        "Un jardín entero de tulipanes solo para ti 🌷",
+      ];
+
+      const CONSTELLATION_QUOTES = [
+        "M · D · V: Tu nombre escrito para siempre en mi cielo ✨",
+        "Bajo estas mismas estrellas pienso en ti cada noche, Te Amo 🌙",
+        "Eres la estrella más bonita de mi universo, Mia Del Valle 💖",
+      ];
+
+      const WISH_QUOTES = [
+        "Pide un deseo, Mia ✨",
+        "Pide un deseo, mi amor... el mío ya se cumplió contigo 🌠",
+        "Una estrella fugaz solo para ti, Mia Del Valle ✨",
+      ];
+
+      const TULIP_COLORS = [
+        { main: "#ff4d8d", light: "#ffc2d9", glow: "rgba(255, 77, 141, 0.72)" },
+        {
+          main: "#ff7597",
+          light: "#ffe0ea",
+          glow: "rgba(255, 117, 151, 0.72)",
+        },
+        {
+          main: "#d883ff",
+          light: "#f4d9ff",
+          glow: "rgba(216, 131, 255, 0.72)",
+        },
+        {
+          main: "#ff9e7d",
+          light: "#ffe5d9",
+          glow: "rgba(255, 158, 125, 0.72)",
+        },
+        {
+          main: "#ffd166",
+          light: "#fff4d1",
+          glow: "rgba(255, 209, 102, 0.68)",
+        },
+      ];
+
+      const GOLDEN_PALETTE = {
+        main: "#ffbe0b",
+        light: "#fff3b0",
+        glow: "rgba(255, 215, 80, 0.95)",
+        isGolden: true,
+      };
+
+      const CONSTELLATION_LETTERS = [
+        {
+          offsetX: -1.35,
+          points: [
+            [0, 1],
+            [0, 0],
+            [0.45, 0.52],
+            [0.9, 0],
+            [0.9, 1],
+          ],
+          edges: [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+          ],
+        },
+        {
+          offsetX: -0.15,
+          points: [
+            [0, 0],
+            [0, 1],
+            [0.48, 0.96],
+            [0.78, 0.68],
+            [0.78, 0.32],
+            [0.48, 0.04],
+          ],
+          edges: [
+            [0, 1],
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [4, 5],
+            [5, 0],
+          ],
+        },
+        {
+          offsetX: 0.95,
+          points: [
+            [0, 0],
+            [0.42, 1],
+            [0.84, 0],
+          ],
+          edges: [
+            [0, 1],
+            [1, 2],
+          ],
+        },
+      ];
+
+      let W = 0,
+        H = 0,
+        dpr = 1;
+      let stars = [];
+      let shootingStars = [];
+      let fireflies = [];
+      let tulips = [];
+      let particles = [];
+      let quoteIndex = 0;
+      let constQuoteIndex = 0;
+      let wishQuoteIndex = 0;
+      let quoteTimer = null;
+      let plantedByUser = 0;
+      let goldenUnlocked = false;
+      let constellationBoost = 0;
+      let constellationBounds = { x1: 0, y1: 0, x2: 0, y2: 0 };
+
+      // Estado de la Luna y modo Eclipse Rosado
+      let isRoseEclipse = false;
+      let eclipseBlend = 0; // Transición suave 0 -> 1
+      let moonState = { x: 0, y: 0, r: 30 };
+
+      // Cálculo astronómico de la fase lunar (0 = nueva, 0.5 = llena, 1 = nueva)
+      function getMoonPhase(dateStr) {
+        const target = new Date(dateStr + "T12:00:00Z");
+        const knownNewMoon = new Date("2000-01-06T18:14:00Z");
+        const synodicMonth = 29.53058867;
+        const diffDays = (target - knownNewMoon) / 86400000;
+        const phase = ((diffDays % synodicMonth) + synodicMonth) % synodicMonth;
+        return phase / synodicMonth;
+      }
+
+      const OUR_MOON_PHASE = getMoonPhase(START_DATE);
+
+      // --- MÚSICA MP3 ---
+      bgMusic.volume = 0.65;
+      let isPlaying = false;
+      let userPausedManually = false;
+      let musicPulse = 0;
+
+      function updateMusicPulse(time) {
+        if (isPlaying) {
+          musicPulse =
+            0.25 +
+            0.22 * Math.sin(time * 0.0045) +
+            0.1 * Math.cos(time * 0.009);
+        } else {
+          musicPulse *= 0.92;
+        }
+      }
+
+      function playMusic() {
+        bgMusic
+          .play()
+          .then(() => {
+            isPlaying = true;
+            soundBtn.textContent = "🔊";
+          })
+          .catch(() => {
+            isPlaying = false;
+            soundBtn.textContent = "🔇";
+          });
+      }
+
+      soundBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isPlaying) {
+          bgMusic.pause();
+          isPlaying = false;
+          userPausedManually = true;
+          soundBtn.textContent = "🔇";
+        } else {
+          userPausedManually = false;
+          playMusic();
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", playMusic);
+      window.addEventListener("load", playMusic);
+
+      function unlockAudio() {
+        if (!isPlaying && !userPausedManually) playMusic();
+        document.removeEventListener("pointerdown", unlockAudio);
+        document.removeEventListener("keydown", unlockAudio);
+      }
+      document.addEventListener("pointerdown", unlockAudio);
+      document.addEventListener("keydown", unlockAudio);
+
+      // --- BOTÓN ESTRELLA FUGAZ (DESEO) ---
+      function launchWishStar() {
+        const startX = Math.random() * W * 0.45 + W * 0.08;
+        const startY = Math.random() * H * 0.22 + 75;
+        shootingStars.push({
+          x: startX,
+          y: startY,
+          vx: 7.5 + Math.random() * 3.5,
+          vy: 2.8 + Math.random() * 1.8,
+          life: 1,
+          isSpecial: true,
+        });
+        spawnBurst(startX, startY, "#ffe5a3", 18);
+        showQuote(WISH_QUOTES[wishQuoteIndex % WISH_QUOTES.length], true);
+        wishQuoteIndex++;
+      }
+
+      wishBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!isPlaying && !userPausedManually) playMusic();
+        launchWishStar();
+      });
+
+      // --- GUARDAR MI JARDÍN (PNG) ---
+      saveBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const link = document.createElement("a");
+        link.download = "jardin-mia-del-valle.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2600);
+      });
+
+      // --- REDIMENSIONADO RESPONSIVO ---
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initSky();
+      }
+
+      function initSky() {
+        const starCount = Math.floor((W * H) / 4200);
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.85,
+          r: Math.random() * 1.8 + 0.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.03,
+          hue:
+            Math.random() > 0.7
+              ? "#ffe5a3"
+              : Math.random() > 0.5
+                ? "#ffd6ec"
+                : "#ffffff",
+        }));
+
+        fireflies = Array.from({ length: 28 }, () => ({
+          x: Math.random() * W,
+          y: H * 0.35 + Math.random() * H * 0.6,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -0.15 - Math.random() * 0.3,
+          r: 1.5 + Math.random() * 2.5,
+          phase: Math.random() * Math.PI * 2,
+        }));
+      }
+
+      // --- DIBUJO DE LUNA CON FASE EXACTA ---
+      function drawMoon(time) {
+        const r = Math.min(W * 0.075, 34);
+        const mx = W - r - 28;
+        const my = Math.max(106, H * 0.14);
+        moonState = { x: mx, y: my, r };
+
+        ctx.save();
+
+        // Halo exterior (cambia a rosado intenso en modo eclipse)
+        ctx.globalCompositeOperation = "lighter";
+        const glowRadius = r * (3.2 + musicPulse * 0.4 + eclipseBlend * 0.7);
+        const halo = ctx.createRadialGradient(
+          mx,
+          my,
+          r * 0.4,
+          mx,
+          my,
+          glowRadius,
+        );
+        if (eclipseBlend > 0.5) {
+          halo.addColorStop(0, "rgba(255, 110, 165, 0.75)");
+          halo.addColorStop(0.45, "rgba(255, 70, 130, 0.25)");
+          halo.addColorStop(1, "transparent");
+        } else {
+          halo.addColorStop(0, "rgba(255, 240, 200, 0.65)");
+          halo.addColorStop(0.45, "rgba(255, 210, 230, 0.18)");
+          halo.addColorStop(1, "transparent");
+        }
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(mx, my, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Disco lunar recortado
+        ctx.globalCompositeOperation = "source-over";
+        ctx.beginPath();
+        ctx.arc(mx, my, r, 0, Math.PI * 2);
+        ctx.save();
+        ctx.clip();
+
+        // Base iluminada de la luna
+        const moonGrad = ctx.createRadialGradient(
+          mx - r * 0.3,
+          my - r * 0.3,
+          r * 0.1,
+          mx,
+          my,
+          r,
+        );
+        if (eclipseBlend > 0.5) {
+          moonGrad.addColorStop(0, "#ffd6e7");
+          moonGrad.addColorStop(0.6, "#ff75a0");
+          moonGrad.addColorStop(1, "#9e1c4d");
+        } else {
+          moonGrad.addColorStop(0, "#fffdf5");
+          moonGrad.addColorStop(0.7, "#f7e6c4");
+          moonGrad.addColorStop(1, "#d8c2a0");
+        }
+        ctx.fillStyle = moonGrad;
+        ctx.fillRect(mx - r, my - r, r * 2, r * 2);
+
+        // Sombra según la fase lunar real de START_DATE
+        // phase: 0 = nueva, 0.5 = llena, 1 = nueva
+        const phaseOffset = Math.cos(OUR_MOON_PHASE * Math.PI * 2);
+        const shadowShift = phaseOffset * r * 1.85;
+        ctx.fillStyle =
+          eclipseBlend > 0.5
+            ? "rgba(58, 12, 34, 0.78)"
+            : "rgba(12, 8, 30, 0.84)";
+        ctx.beginPath();
+        ctx.arc(mx + shadowShift, my, r * 1.02, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Borde sutil luminoso
+        ctx.strokeStyle =
+          eclipseBlend > 0.5
+            ? "rgba(255, 180, 210, 0.65)"
+            : "rgba(255, 245, 215, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(mx, my, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // --- AURORA BOREAL SUAVE ---
+      function drawAurora(time) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const bands =
+          eclipseBlend > 0.5
+            ? [
+                {
+                  color: "rgba(255, 75, 145, 0.18)",
+                  yBase: H * 0.24,
+                  amp: 38,
+                  speed: 0.0005,
+                  offset: 0,
+                },
+                {
+                  color: "rgba(255, 140, 185, 0.14)",
+                  yBase: H * 0.3,
+                  amp: 32,
+                  speed: 0.0007,
+                  offset: 2.1,
+                },
+                {
+                  color: "rgba(255, 200, 150, 0.10)",
+                  yBase: H * 0.2,
+                  amp: 28,
+                  speed: 0.0004,
+                  offset: 4.2,
+                },
+              ]
+            : [
+                {
+                  color: "rgba(138, 66, 255, 0.14)",
+                  yBase: H * 0.24,
+                  amp: 38,
+                  speed: 0.0005,
+                  offset: 0,
+                },
+                {
+                  color: "rgba(255, 92, 168, 0.11)",
+                  yBase: H * 0.3,
+                  amp: 32,
+                  speed: 0.0007,
+                  offset: 2.1,
+                },
+                {
+                  color: "rgba(72, 219, 200, 0.09)",
+                  yBase: H * 0.2,
+                  amp: 28,
+                  speed: 0.0004,
+                  offset: 4.2,
+                },
+              ];
+
+        bands.forEach((b) => {
+          const grad = ctx.createLinearGradient(
+            0,
+            b.yBase - 90,
+            0,
+            b.yBase + 110,
+          );
+          grad.addColorStop(0, "transparent");
+          grad.addColorStop(0.5, b.color);
+          grad.addColorStop(1, "transparent");
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, b.yBase + 110);
+          for (let x = 0; x <= W; x += 36) {
+            const wave =
+              Math.sin(x * 0.0032 + time * b.speed + b.offset) * b.amp +
+              Math.cos(x * 0.0018 - time * b.speed * 0.7) * (b.amp * 0.5);
+            ctx.lineTo(x, b.yBase + wave - 50 - musicPulse * 14);
+          }
+          ctx.lineTo(W, b.yBase + 110);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      // --- CONSTELACIÓN M · D · V INTERACTIVA ---
+      function drawConstellation(time) {
+        const unit = Math.min(W * 0.2, H * 0.105, 82);
+        const centerX = W / 2 - unit * 0.28;
+        const topY = Math.max(108, H * 0.16);
+
+        constellationBounds = {
+          x1: centerX - 1.5 * unit,
+          y1: topY - 24,
+          x2: centerX + 1.95 * unit,
+          y2: topY + unit + 24,
+        };
+
+        if (constellationBoost > 0)
+          constellationBoost = Math.max(0, constellationBoost - 0.015);
+
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const lineAlpha = 0.34 + constellationBoost * 0.55 + musicPulse * 0.22;
+
+        CONSTELLATION_LETTERS.forEach((letter, lIdx) => {
+          const originX = centerX + letter.offsetX * unit;
+
+          ctx.strokeStyle = `rgba(255, 229, 163, ${Math.min(1, lineAlpha)})`;
+          ctx.lineWidth = 1.4 + constellationBoost * 1.6;
+          ctx.beginPath();
+          letter.edges.forEach(([a, b]) => {
+            const p1 = letter.points[a];
+            const p2 = letter.points[b];
+            ctx.moveTo(originX + p1[0] * unit, topY + p1[1] * unit);
+            ctx.lineTo(originX + p2[0] * unit, topY + p2[1] * unit);
+          });
+          ctx.stroke();
+
+          letter.points.forEach(([px, py], pIdx) => {
+            const sx = originX + px * unit;
+            const sy = topY + py * unit;
+            const pulse =
+              0.75 +
+              0.25 * Math.sin(time * 0.0028 + lIdx * 1.7 + pIdx) +
+              musicPulse * 0.35 +
+              constellationBoost * 0.75;
+
+            const halo = ctx.createRadialGradient(
+              sx,
+              sy,
+              0,
+              sx,
+              sy,
+              14 * pulse,
+            );
+            halo.addColorStop(0, "rgba(255, 245, 205, 0.98)");
+            halo.addColorStop(0.4, "rgba(255, 160, 205, 0.4)");
+            halo.addColorStop(1, "transparent");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 14 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.3 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+
+        ctx.restore();
+      }
+
+      function triggerConstellationShower() {
+        constellationBoost = 1;
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            shootingStars.push({
+              x: Math.random() * W * 0.7 + W * 0.1,
+              y: Math.random() * H * 0.22 + 20,
+              vx: 8 + Math.random() * 6,
+              vy: 3 + Math.random() * 3,
+              life: 1,
+            });
+          }, i * 160);
+        }
+        showQuote(
+          CONSTELLATION_QUOTES[constQuoteIndex % CONSTELLATION_QUOTES.length],
+          true,
+        );
+        constQuoteIndex++;
+      }
+
+      // --- TULIPANES LUMINOSOS ---
+      function addTulip(x, targetY = null, isGolden = false) {
+        const palette = isGolden
+          ? GOLDEN_PALETTE
+          : TULIP_COLORS[Math.floor(Math.random() * TULIP_COLORS.length)];
+        const minH = H * 0.18;
+        const maxH = H * 0.46;
+        const stemHeight = targetY
+          ? Math.max(minH, Math.min(maxH, H - targetY))
+          : minH + Math.random() * (maxH - minH);
+
+        tulips.push({
+          baseX: x,
+          baseY: H + 10,
+          height: stemHeight,
+          curve: (Math.random() - 0.5) * 90,
+          scale: isGolden ? 1.15 : 0.75 + Math.random() * 0.48,
+          palette,
+          growth: 0,
+          bloom: 0,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.0012 + Math.random() * 0.0008,
+          leafSide: Math.random() > 0.5 ? 1 : -1,
+        });
+
+        if (tulips.length > 34) tulips.shift();
+      }
+
+      function seedInitialGarden() {
+        const initialCount = W < 600 ? 6 : 11;
+        for (let i = 0; i < initialCount; i++) {
+          const x =
+            (W / (initialCount + 1)) * (i + 1) + (Math.random() - 0.5) * 35;
+          addTulip(x);
+        }
+      }
+
+      function spawnBurst(x, y, color, count = 22) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1 + Math.random() * 4.2;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            r: 1.5 + Math.random() * 3.2,
+            alpha: 1,
+            decay: 0.013 + Math.random() * 0.015,
+            color: Math.random() > 0.35 ? color : "#ffe5a3",
+          });
+        }
+      }
+
+      function spawnTrail(x, y) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 8,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: -0.3 - Math.random() * 0.6,
+          r: 1 + Math.random() * 2.2,
+          alpha: 0.85,
+          decay: 0.025,
+          color: Math.random() > 0.5 ? "#ffe5a3" : "#ff9ec4",
+        });
+      }
+
+      function showQuote(text, isGold = false) {
+        clearTimeout(quoteTimer);
+        floatingQuote.textContent = text;
+        floatingQuote.classList.toggle("gold-text", isGold);
+        floatingQuote.classList.add("visible");
+        quoteTimer = setTimeout(() => {
+          floatingQuote.classList.remove("visible");
+        }, 3400);
+      }
+
+      // --- DIBUJO PRINCIPAL ---
+      function drawBackground() {
+        const target = isRoseEclipse ? 1 : 0;
+        eclipseBlend += (target - eclipseBlend) * 0.04;
+
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        if (eclipseBlend > 0.5) {
+          grad.addColorStop(0, "#190616");
+          grad.addColorStop(0.45, "#340d29");
+          grad.addColorStop(0.78, "#54143c");
+          grad.addColorStop(1, "#6b1945");
+        } else {
+          grad.addColorStop(0, "#070514");
+          grad.addColorStop(0.45, "#130b29");
+          grad.addColorStop(0.78, "#261136");
+          grad.addColorStop(1, "#36133b");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        const horizon = ctx.createRadialGradient(
+          W * 0.5,
+          H,
+          10,
+          W * 0.5,
+          H,
+          Math.max(W, H) * 0.65,
+        );
+        horizon.addColorStop(
+          0,
+          `rgba(255, 110, 170, ${0.22 + musicPulse * 0.14 + eclipseBlend * 0.12})`,
+        );
+        horizon.addColorStop(0.5, "rgba(155, 77, 255, 0.08)");
+        horizon.addColorStop(1, "transparent");
+        ctx.fillStyle = horizon;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawStars(time) {
+        stars.forEach((s) => {
+          const twinkle =
+            0.35 +
+            0.65 * Math.abs(Math.sin(time * 0.001 * s.speed * 40 + s.phase));
+          ctx.fillStyle = s.hue;
+          ctx.globalAlpha = Math.min(1, twinkle + musicPulse * 0.25);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * (1 + musicPulse * 0.25), 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        if (Math.random() < 0.008 && shootingStars.length < 3) {
+          shootingStars.push({
+            x: Math.random() * W * 0.75 + W * 0.08,
+            y: Math.random() * H * 0.3,
+            vx: 6.5 + Math.random() * 4.5,
+            vy: 2.5 + Math.random() * 2.2,
+            life: 1,
+          });
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ss = shootingStars[i];
+          ss.x += ss.vx;
+          ss.y += ss.vy;
+          ss.life -= ss.isSpecial ? 0.015 : 0.02;
+
+          if (ss.life <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+
+          const tailLen = ss.isSpecial ? 14 : 10;
+          const tail = ctx.createLinearGradient(
+            ss.x,
+            ss.y,
+            ss.x - ss.vx * tailLen,
+            ss.y - ss.vy * tailLen,
+          );
+          tail.addColorStop(0, `rgba(255, 250, 230, ${ss.life})`);
+          tail.addColorStop(1, "transparent");
+          ctx.strokeStyle = tail;
+          ctx.lineWidth = ss.isSpecial ? 3 : 2;
+          ctx.beginPath();
+          ctx.moveTo(ss.x, ss.y);
+          ctx.lineTo(ss.x - ss.vx * tailLen, ss.y - ss.vy * tailLen);
+          ctx.stroke();
+        }
+      }
+
+      function drawTulip(t, time) {
+        if (t.growth < 1) t.growth = Math.min(1, t.growth + 0.022);
+        if (t.growth > 0.55 && t.bloom < 1)
+          t.bloom = Math.min(1, t.bloom + 0.025);
+
+        const sway = Math.sin(time * t.swaySpeed + t.swayPhase) * 14 * t.growth;
+        const topX = t.baseX + t.curve * t.growth + sway;
+        const topY = t.baseY - t.height * t.growth;
+        const ctrlX = t.baseX + t.curve * 0.35 + sway * 0.4;
+        const ctrlY = t.baseY - t.height * 0.55 * t.growth;
+
+        const stemGrad = ctx.createLinearGradient(t.baseX, t.baseY, topX, topY);
+        if (t.palette.isGolden) {
+          stemGrad.addColorStop(0, "#5c4310");
+          stemGrad.addColorStop(0.6, "#d4a348");
+          stemGrad.addColorStop(1, "#ffe5a3");
+        } else {
+          stemGrad.addColorStop(0, "#163832");
+          stemGrad.addColorStop(0.6, "#38a37f");
+          stemGrad.addColorStop(1, "#7cf2c8");
+        }
+
+        ctx.strokeStyle = stemGrad;
+        ctx.lineWidth = 3.2 * t.scale;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(t.baseX, t.baseY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, topX, topY);
+        ctx.stroke();
+
+        if (t.growth > 0.35) {
+          const lp = Math.min(1, (t.growth - 0.35) / 0.5);
+          const lx = t.baseX + (ctrlX - t.baseX) * 0.55;
+          const ly = t.baseY - t.height * 0.25 * t.growth;
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(t.leafSide * 0.5 + sway * 0.005);
+          ctx.fillStyle = t.palette.isGolden
+            ? "rgba(255, 220, 120, 0.55)"
+            : "rgba(72, 202, 155, 0.55)";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(
+            t.leafSide * 22 * lp,
+            -35 * lp,
+            0,
+            -78 * t.scale * lp,
+          );
+          ctx.quadraticCurveTo(-t.leafSide * 10 * lp, -35 * lp, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (t.bloom > 0) {
+          const eased = 1 - Math.pow(1 - t.bloom, 3);
+          const s = t.scale * eased * (1 + musicPulse * 0.07);
+          const angle = Math.atan2(topY - ctrlY, topX - ctrlX) + Math.PI / 2;
+
+          ctx.save();
+          ctx.translate(topX, topY);
+          ctx.rotate(angle * 0.45);
+          ctx.scale(s, s);
+
+          ctx.globalCompositeOperation = "lighter";
+          const auraRadius =
+            (t.palette.isGolden ? 86 : 68) * (1 + musicPulse * 0.3);
+          const aura = ctx.createRadialGradient(0, -24, 4, 0, -24, auraRadius);
+          aura.addColorStop(0, t.palette.glow);
+          aura.addColorStop(0.5, "rgba(255, 180, 220, 0.16)");
+          aura.addColorStop(1, "transparent");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, -24, auraRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = t.palette.main;
+          ctx.globalAlpha = 0.88;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 4);
+          ctx.bezierCurveTo(-30, -4, -30, -44, -9, -56);
+          ctx.bezierCurveTo(-3, -36, 2, -18, 0, 4);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(0, 4);
+          ctx.bezierCurveTo(30, -4, 30, -44, 9, -56);
+          ctx.bezierCurveTo(3, -36, -2, -18, 0, 4);
+          ctx.fill();
+
+          const pGrad = ctx.createLinearGradient(0, 6, 0, -62);
+          pGrad.addColorStop(0, t.palette.main);
+          pGrad.addColorStop(0.6, t.palette.light);
+          pGrad.addColorStop(1, "#ffffff");
+          ctx.fillStyle = pGrad;
+          ctx.globalAlpha = 0.96;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.bezierCurveTo(-20, -8, -19, -48, 0, -62);
+          ctx.bezierCurveTo(19, -48, 20, -8, 0, 6);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      function drawFirefliesAndParticles(time) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        fireflies.forEach((f) => {
+          f.x += f.vx + Math.sin(time * 0.001 + f.phase) * 0.25;
+          f.y += f.vy;
+          if (f.y < -20) {
+            f.y = H + 10;
+            f.x = Math.random() * W;
+          }
+          if (f.x < -20) f.x = W + 10;
+          if (f.x > W + 20) f.x = -10;
+
+          const alpha =
+            0.25 + 0.65 * Math.abs(Math.sin(time * 0.002 + f.phase));
+          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 5);
+          g.addColorStop(0, `rgba(255, 232, 165, ${alpha})`);
+          g.addColorStop(1, "transparent");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function animate(time) {
+        updateMusicPulse(time);
+        drawBackground();
+        drawAurora(time);
+        drawStars(time);
+        drawMoon(time);
+        drawConstellation(time);
+        tulips.forEach((t) => drawTulip(t, time));
+        drawFirefliesAndParticles(time);
+        requestAnimationFrame(animate);
+      }
+
+      // --- INTERACCIÓN ---
+      function handleTap(x, y) {
+        if (!isPlaying && !userPausedManually) playMusic();
+
+        // 1. ¿Tocó una estrella fugaz en movimiento?
+        for (let i = 0; i < shootingStars.length; i++) {
+          const ss = shootingStars[i];
+          if (Math.hypot(x - ss.x, y - ss.y) < 55) {
+            spawnBurst(ss.x, ss.y, "#ffe5a3", 30);
+            showQuote(WISH_QUOTES[wishQuoteIndex % WISH_QUOTES.length], true);
+            wishQuoteIndex++;
+            hint.classList.add("fade");
+            return;
+          }
+        }
+
+        // 2. ¿Tocó la Luna? -> Alterna modo Eclipse Rosado
+        if (Math.hypot(x - moonState.x, y - moonState.y) <= moonState.r + 18) {
+          isRoseEclipse = !isRoseEclipse;
+          spawnBurst(
+            moonState.x,
+            moonState.y,
+            isRoseEclipse ? "#ff75a0" : "#ffe5a3",
+            32,
+          );
+          showQuote(
+            isRoseEclipse
+              ? "Eclipse rosado: así brillaba la luna cuando empezó nuestra historia 🌙💖"
+              : "Bajo esta misma luna te pienso siempre, Mia Del Valle ✨",
+            true,
+          );
+          hint.classList.add("fade");
+          return;
+        }
+
+        // 3. ¿Tocó la constelación M · D · V?
+        if (
+          x >= constellationBounds.x1 &&
+          x <= constellationBounds.x2 &&
+          y >= constellationBounds.y1 &&
+          y <= constellationBounds.y2
+        ) {
+          spawnBurst(x, y, "#ffe5a3", 32);
+          triggerConstellationShower();
+          hint.classList.add("fade");
+          return;
+        }
+
+        // 4. Plantar tulipán
+        plantedByUser++;
+        const isGoldenNow = plantedByUser === 5 && !goldenUnlocked;
+
+        if (isGoldenNow) {
+          goldenUnlocked = true;
+          addTulip(x, y, true);
+          spawnBurst(x, y, "#ffd166", 44);
+          showQuote("✨ ¡Nació el Tulipán Dorado! ✨", true);
+          setTimeout(() => goldenModal.classList.add("open"), 1100);
+        } else {
+          addTulip(x, y, false);
+          const color =
+            TULIP_COLORS[Math.floor(Math.random() * TULIP_COLORS.length)].main;
+          spawnBurst(x, y, color);
+          showQuote(QUOTES[quoteIndex % QUOTES.length], false);
+          quoteIndex++;
+        }
+
+        if (plantedByUser >= 2) hint.classList.add("fade");
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        handleTap(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (e.buttons > 0 || e.pointerType === "mouse") {
+          if (Math.random() < 0.45) spawnTrail(e.clientX, e.clientY);
+        }
+      });
+
+      // Modales
+      document
+        .getElementById("openLetterBtn")
+        .addEventListener("click", () => letterModal.classList.add("open"));
+      document
+        .getElementById("closeLetterBtn")
+        .addEventListener("click", () => letterModal.classList.remove("open"));
+      letterModal.addEventListener("click", (e) => {
+        if (e.target === letterModal) letterModal.classList.remove("open");
+      });
+
+      // Tulipán dorado: solo se cierra con su botón
+      document
+        .getElementById("closeGoldenBtn")
+        .addEventListener("click", () => goldenModal.classList.remove("open"));
+
+      window.addEventListener("resize", resize);
+      resize();
+      seedInitialGarden();
+      requestAnimationFrame(animate);
+    </script>
+  </body>
+</html>
